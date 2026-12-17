@@ -2,8 +2,9 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends
 
-from app.dependencies import get_instructor_service, get_prediction_service, get_student_repository
+from app.dependencies import get_instructor_service, get_prediction_service, get_student_repository, get_prediction_repository
 from app.infrastructure.repositories.student_repository import StudentRepository
+from app.infrastructure.repositories.prediction_repository import PredictionRepository
 from app.presentation.schemas.course_schema import TeachingClassOut
 from app.presentation.schemas.prediction_schema import ClassStudentOut
 from app.services.instructor_service import InstructorService
@@ -26,7 +27,14 @@ def get_class_students(code_module: str, presentation: str, class_id: str, instr
     return service.get_class_students(instructor_id, code_module, presentation, class_id, cutoff)
 
 
+# @router.get("/demo/users", tags=["demo"])
+# def list_demo_users(repo: StudentRepository = Depends(get_student_repository)):
+#     """Gợi ý ID để đăng nhập demo. Không phải cơ chế xác thực production."""
+#     return repo.list_demo_users()
+
 @router.get("/demo/users", tags=["demo"])
-def list_demo_users(repo: StudentRepository = Depends(get_student_repository)):
-    """Gợi ý ID để đăng nhập demo. Không phải cơ chế xác thực production."""
-    return repo.list_demo_users()
+def list_demo_users(repo: StudentRepository = Depends(get_student_repository),
+                    predictions: PredictionRepository = Depends(get_prediction_repository)):
+    users = repo.list_demo_users()
+    users["students"] = predictions.list_student_ids(10)
+    return users
