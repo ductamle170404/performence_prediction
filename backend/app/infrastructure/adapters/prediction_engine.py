@@ -1,3 +1,5 @@
+# LEGACY: file này không còn được nối vào dependencies.py (dự báo nay đọc từ
+# predict_xai). Giữ lại để tham khảo hoặc dùng làm fallback khi chưa có tool predict.
 """PredictionEngine: tạo feature theo cutoff và tính xác suất điểm liệt.
 
 HeuristicPredictionEngine là mock inference để demo end-to-end. Khi tích hợp

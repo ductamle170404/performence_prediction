@@ -25,12 +25,19 @@ def _optional_int(name: str) -> Optional[int]:
 
 @dataclass(frozen=True)
 class Settings:
-    data_dir: Path
-    prediction_output_dir: Path
+    data_dir: Path  # database/raw: sinh viên, giảng viên, assessment
+    # Thư mục predict_xai do tool predict sinh ra (backend chỉ ĐỌC).
+    predict_xai_dir: Path
+    prediction_file: str
+    # Chỉ cần khi file có nhiều model / nhiều target_definition.
+    predict_model: str
+    predict_target: str
+    # LEGACY: nơi flow cũ lưu dự báo tự tính.
+    # prediction_output_dir: Path
     cors_origins: List[str]
-    # Ngưỡng điểm liệt: phải cấu hình theo quy chế môn/trường.
+    # LEGACY (engine heuristic cũ): không còn dùng khi đọc từ predict_xai.
     fail_score_threshold: float
-    # Xác suất tối thiểu để coi sinh viên là "có nguy cơ".
+    # Chỉ là ngưỡng dự phòng khi dòng dự báo không có cột `threshold`.
     at_risk_threshold: float
     medium_risk_threshold: float
     high_risk_threshold: float
@@ -43,9 +50,14 @@ def load_settings() -> Settings:
     origins = os.getenv("CORS_ORIGINS", "http://localhost:5173")
     return Settings(
         data_dir=_resolve_dir(os.getenv("DATA_DIR", "../database/raw")),
-        prediction_output_dir=_resolve_dir(
-            os.getenv("PREDICTION_OUTPUT_DIR", "../database/predictions")
-        ),
+        predict_xai_dir=_resolve_dir(os.getenv("PREDICT_XAI_DIR", "../predict")),
+        prediction_file=os.getenv("PREDICTION_FILE", "predictions_XGBoost.csv"),
+        predict_model=os.getenv("PREDICT_MODEL", "").strip(),
+        predict_target=os.getenv("PREDICT_TARGET", "").strip(),
+        # LEGACY:
+        # prediction_output_dir=_resolve_dir(
+        #     os.getenv("PREDICTION_OUTPUT_DIR", "../database/predictions")
+        # ),
         cors_origins=[o.strip() for o in origins.split(",") if o.strip()],
         fail_score_threshold=float(os.getenv("FAIL_SCORE_THRESHOLD", "40")),
         at_risk_threshold=float(os.getenv("AT_RISK_THRESHOLD", "0.5")),

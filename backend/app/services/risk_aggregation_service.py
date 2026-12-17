@@ -16,7 +16,10 @@ class RiskAggregationService:
 
     def _summary(self, predictions, cutoff: int) -> Dict:
         total = len(predictions)
-        at_risk = sum(1 for p in predictions if self._policy.is_at_risk(p.fail_probability))
+        # LEGACY (ngưỡng cấu hình trong .env):
+        # at_risk = sum(1 for p in predictions if self._policy.is_at_risk(p.fail_probability))
+        # Dùng kết quả gắn cờ của model (predicted_positive, theo threshold trong predict_xai).
+        at_risk = sum(1 for p in predictions if p.predicted_positive)
         avg = sum(p.fail_probability for p in predictions) / total if total else 0.0
         return {
             "total_students": total,

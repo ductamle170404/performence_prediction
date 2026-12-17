@@ -14,6 +14,10 @@ class PredictionOut(BaseModel):
     risk_level: str
     model_version: str
     generated_at: str
+    progress_pct: Optional[float] = None
+    predicted_positive: bool = False
+    threshold: Optional[float] = None
+    target_definition: Optional[str] = None
 
 
 class PredictionHistoryOut(BaseModel):
