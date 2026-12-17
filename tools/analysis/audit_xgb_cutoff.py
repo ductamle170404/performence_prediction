@@ -182,7 +182,8 @@ def main():
     ap.add_argument("--data", default="data_using")
     ap.add_argument("--feature-module", default="feature_sets.features_xai")
     ap.add_argument("--progress", nargs="+", type=float, default=[0, 10, 20, 30, 40, 50])
-    ap.add_argument("--target", choices=["fail_only", "at_risk"], default="fail_only")
+    ap.add_argument("--target", choices=["fail_only", "at_risk"], default="at_risk",
+                    help="Target label (default: at_risk = Fail + Withdrawn).")
     ap.add_argument("--train-presentations", nargs="+", default=TRAIN_PRESENTATIONS)
     ap.add_argument("--test-presentation", default=TEST_PRESENTATION)
     ap.add_argument("--seed", type=int, default=42)

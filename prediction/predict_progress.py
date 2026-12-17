@@ -549,8 +549,8 @@ def main():
         help="Course progress cutoffs in percent.",
     )
     parser.add_argument(
-        "--target", choices=["at_risk", "fail_only"], default="fail_only",
-        help="at_risk=Fail+Withdrawn; fail_only=Fail, Withdrawn treated as 0.",
+        "--target", choices=["at_risk", "fail_only"], default="at_risk",
+        help="at_risk=Fail+Withdrawn (default); fail_only=Fail, Withdrawn treated as 0.",
     )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
