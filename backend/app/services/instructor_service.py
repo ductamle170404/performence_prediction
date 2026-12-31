@@ -1,6 +1,6 @@
 from typing import Dict, List
 
-from app.core.exceptions import ForbiddenError
+from app.core.exceptions import ForbiddenError, NotFoundError
 from app.infrastructure.repositories.course_repository import CourseRepository
 from app.infrastructure.repositories.student_repository import StudentRepository
 from app.services.prediction_service import PredictionService
@@ -37,6 +37,13 @@ class InstructorService:
         if not allowed:
             raise ForbiddenError("Giảng viên không được phân công môn/học kỳ này")
 
+    def assert_can_view_student(self, instructor_id: str, student_id: int, code_module: str, code_presentation: str) -> None:
+        """Giảng viên chỉ xem được sinh viên thuộc lớp mình được phân công."""
+        student = self._students.find_student(student_id, code_module, code_presentation)
+        if student is None:
+            raise NotFoundError(f"Sinh viên {student_id} không học {code_module}/{code_presentation}")
+        self.assert_can_view_class(instructor_id, code_module, code_presentation, student.class_id)
+
     def get_class_students(self, instructor_id: str, code_module: str, code_presentation: str,
                            class_id: str, cutoff: int) -> List[Dict]:
         self.assert_can_view_class(instructor_id, code_module, code_presentation, class_id)
@@ -51,6 +58,10 @@ class InstructorService:
                 "n_assessments": p.n_assessments if p else 0,
                 "fail_probability": p.fail_probability if p else None,
                 "risk_level": p.risk_level if p else None,
-                "cutoff_date": cutoff,
+                # Mốc của chính dự báo đang hiển thị (có thể cũ hơn mốc của lớp).
+                "cutoff_date": p.cutoff_date if p else cutoff,
+                "class_cutoff_date": cutoff,
+                "progress_pct": p.progress_pct if p else None,
+                "predicted_positive": p.predicted_positive if p else None,
             })
         return sorted(rows, key=lambda r: -(r["fail_probability"] or 0))

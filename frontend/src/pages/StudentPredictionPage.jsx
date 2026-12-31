@@ -7,18 +7,27 @@ import { useSession } from "../context/SessionContext.jsx";
 import { useApi } from "../hooks/useApi.js";
 
 export default function StudentPredictionPage() {
-  const { code, presentation } = useParams();
+  // Có :studentId trên URL = giảng viên đang xem thay sinh viên (inspect).
+  const { code, presentation, classId, studentId: inspectedId } = useParams();
   const { session } = useSession();
-  const studentId = session.userId;
+  const inspecting = Boolean(inspectedId);
+  const studentId = inspecting ? inspectedId : session.userId;
+  const instructorId = inspecting ? session.userId : undefined;
+  const backTo = inspecting
+    ? `/instructor/courses/${code}/${presentation}/classes/${classId}`
+    : `/student/courses/${code}/${presentation}`;
   const state = useApi(
-    () => predictionApi.getStudentPredictionHistory(studentId, code, presentation),
-    [studentId, code, presentation]
+    () => predictionApi.getStudentPredictionHistory(studentId, code, presentation, instructorId),
+    [studentId, instructorId, code, presentation]
   );
 
   return (
     <section>
-      <Link to={`/student/courses/${code}/${presentation}`} className="back">Quay lại môn học</Link>
-      <h1>Dự báo nguy cơ điểm liệt · {code} {presentation}</h1>
+      <Link to={backTo} className="back">{inspecting ? `Quay lại lớp ${classId}` : "Quay lại môn học"}</Link>
+      <h1>
+        {inspecting ? `Sinh viên ${studentId} · ` : ""}Dự báo nguy cơ điểm liệt · {code} {presentation}
+      </h1>
+      {inspecting && <p className="muted">Bạn đang xem trang dự báo như sinh viên này thấy.</p>}
       <AsyncState state={state}>
         {({ history }) => {
           const latest = history[history.length - 1];
@@ -43,11 +52,12 @@ export default function StudentPredictionPage() {
               <div className="panel">
                 <table className="table">
                   <thead>
-                    <tr><th>Ngày chốt</th><th>Hoạt động có điểm</th><th>Xác suất</th><th>Mức nguy cơ</th></tr>
+                    <tr><th>Tiến độ môn</th><th>Ngày chốt</th><th>Hoạt động có điểm</th><th>Xác suất</th><th>Mức nguy cơ</th></tr>
                   </thead>
                   <tbody>
                     {history.map((p) => (
                       <tr key={p.cutoff_date}>
+                        <td>{p.progress_pct == null ? "—" : `${Math.round(p.progress_pct)}%`}</td>
                         <td>Ngày {p.cutoff_date}</td>
                         <td>{p.n_assessments}</td>
                         <td>{Math.round(p.fail_probability * 100)}%</td>

@@ -73,3 +73,6 @@ class ClassStudentOut(BaseModel):
     fail_probability: Optional[float] = None
     risk_level: Optional[str] = None
     cutoff_date: int
+    class_cutoff_date: Optional[int] = None
+    progress_pct: Optional[float] = None
+    predicted_positive: Optional[bool] = None

@@ -33,6 +33,7 @@ export default function App() {
 
         <Route path="/instructor" element={<RequireRole role="instructor"><InstructorDashboardPage /></RequireRole>} />
         <Route path="/instructor/courses/:code/:presentation/classes/:classId" element={<RequireRole role="instructor"><ClassDetailPage /></RequireRole>} />
+        <Route path="/instructor/courses/:code/:presentation/classes/:classId/students/:studentId" element={<RequireRole role="instructor"><StudentPredictionPage /></RequireRole>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

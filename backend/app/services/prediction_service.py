@@ -66,8 +66,25 @@ class PredictionService:
         return self._with_assessment_count(prediction)
 
     def predict_class(self, code_module: str, code_presentation: str, class_id: str, cutoff: int) -> List[Prediction]:
-        rows = self._predictions.find_class_predictions(code_module, code_presentation, class_id, cutoff)
-        return [self._with_assessment_count(p) for p in rows]
+        """Dự báo MỚI NHẤT có cutoff_day <= cutoff của từng sinh viên trong lớp.
+
+        Không đòi đúng mốc `cutoff`: một số sinh viên không có dòng ở mốc cuối
+        của môn (ví dụ đã rút môn, hoặc tool predict bỏ qua họ ở mốc đó) nhưng
+        vẫn có dự báo ở các mốc trước, giống những gì trang sinh viên hiển thị.
+        Sinh viên chưa có dự báo nào <= cutoff thì không có trong kết quả.
+        """
+        results: List[Prediction] = []
+        for student in self._students.find_students_by_class(code_module, code_presentation, class_id):
+            history = self._predictions.find_student_history(student.id_student, code_module, code_presentation)
+            latest = next((p for p in reversed(history) if p.cutoff_date <= cutoff), None)
+            if latest is not None:
+                results.append(self._with_assessment_count(latest))
+        return results
+
+    # LEGACY (so khớp đúng mốc, làm mất sinh viên không có dòng ở mốc cuối):
+    # def predict_class(self, code_module, code_presentation, class_id, cutoff):
+    #     rows = self._predictions.find_class_predictions(code_module, code_presentation, class_id, cutoff)
+    #     return [self._with_assessment_count(p) for p in rows]
 
     def get_prediction_history(self, student_id: int, code_module: str, code_presentation: str,
                                max_day: Optional[int] = None) -> List[Prediction]:

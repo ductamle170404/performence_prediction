@@ -6,10 +6,16 @@ const classPath = (code, presentation, classId) =>
   `/api/courses/${code}/${presentation}/classes/${classId}`;
 
 export const predictionApi = {
-  getStudentPrediction: (studentId, code, presentation, cutoffDate) =>
-    get(`${studentPath(studentId, code, presentation)}/prediction`, { cutoff_date: cutoffDate }),
-  getStudentPredictionHistory: (studentId, code, presentation) =>
-    get(`${studentPath(studentId, code, presentation)}/prediction-history`),
+  // instructorId chỉ truyền khi giảng viên xem thay sinh viên (backend kiểm tra phân công).
+  getStudentPrediction: (studentId, code, presentation, cutoffDate, instructorId) =>
+    get(`${studentPath(studentId, code, presentation)}/prediction`, {
+      cutoff_date: cutoffDate,
+      instructor_id: instructorId,
+    }),
+  getStudentPredictionHistory: (studentId, code, presentation, instructorId) =>
+    get(`${studentPath(studentId, code, presentation)}/prediction-history`, {
+      instructor_id: instructorId,
+    }),
 
   // Các API của giảng viên cần instructorId để backend kiểm tra phân công.
   getCourseRisk: (instructorId, code, presentation) =>

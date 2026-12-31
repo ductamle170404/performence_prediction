@@ -17,7 +17,12 @@ router = APIRouter(prefix="/api", tags=["predictions"])
 @router.get("/students/{student_id}/courses/{code_module}/{presentation}/prediction", response_model=PredictionOut)
 def get_student_prediction(student_id: int, code_module: str, presentation: str,
                            cutoff_date: Optional[int] = None, current_day: Optional[int] = None,
-                           service: PredictionService = Depends(get_prediction_service)):
+                           instructor_id: Optional[str] = None,
+                           service: PredictionService = Depends(get_prediction_service),
+                           instructors: InstructorService = Depends(get_instructor_service)):
+    # Giảng viên xem thay sinh viên: kiểm tra sinh viên thuộc lớp được phân công.
+    if instructor_id:
+        instructors.assert_can_view_student(instructor_id, student_id, code_module, presentation)
     cutoff = service.resolve_cutoff(code_module, presentation, cutoff_date, current_day)
     return service.predict_student_risk(student_id, code_module, presentation, cutoff).to_dict()
 
@@ -26,7 +31,11 @@ def get_student_prediction(student_id: int, code_module: str, presentation: str,
             response_model=PredictionHistoryOut)
 def get_student_prediction_history(student_id: int, code_module: str, presentation: str,
                                    current_day: Optional[int] = None,
-                                   service: PredictionService = Depends(get_prediction_service)):
+                                   instructor_id: Optional[str] = None,
+                                   service: PredictionService = Depends(get_prediction_service),
+                                   instructors: InstructorService = Depends(get_instructor_service)):
+    if instructor_id:
+        instructors.assert_can_view_student(instructor_id, student_id, code_module, presentation)
     max_day = service.resolve_cutoff(code_module, presentation, None, current_day)
     history = service.get_prediction_history(student_id, code_module, presentation, max_day)
     return {"student_id": student_id, "code_module": code_module, "code_presentation": presentation,
